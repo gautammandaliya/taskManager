@@ -2,9 +2,13 @@ package com.gcmgroup.taskManager.controller;
 
 import com.gcmgroup.taskManager.dto.CreateTaskDTO;
 import com.gcmgroup.taskManager.dto.ErrorResponseDTO;
+import com.gcmgroup.taskManager.dto.TaskResponseDTO;
 import com.gcmgroup.taskManager.dto.UpdateTaskDTO;
+import com.gcmgroup.taskManager.entity.NoteEntity;
 import com.gcmgroup.taskManager.entity.TaskEntity;
+import com.gcmgroup.taskManager.service.NoteService;
 import com.gcmgroup.taskManager.service.TaskService;
+import org.modelmapper.ModelMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,9 +20,13 @@ import java.util.List;
 public class TaskController {
 
     private final TaskService taskService;
+    private final NoteService noteService;
 
-    public TaskController(TaskService taskService) {
+    private ModelMapper modelMapper = new ModelMapper();
+
+    public TaskController(TaskService taskService, NoteService noteService) {
         this.taskService = taskService;
+        this.noteService = noteService;
     }
 
     @PostMapping("/create")
@@ -36,15 +44,22 @@ public class TaskController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TaskEntity> getTaskById(@PathVariable("id") Long id) {
+    public ResponseEntity<TaskResponseDTO> getTaskById(@PathVariable("id") Long id) {
         var task = taskService.getTaskById(id);
+        var notes = noteService.getNotesForTaskId(id);
 
         if(task == null) {
             return ResponseEntity.notFound().build();
             // return new ResponseEntity(HttpStatus.NOT_FOUND);
         }
+        // Option 1:
+        // return ResponseEntity.ok(new TaskResponseDTO(task, notes));
+        // return new ResponseEntity(task, HttpStatus.OK);
 
-        return ResponseEntity.ok(task);
+        //Option 2: Using ModelMapper
+        var taskResponse = modelMapper.map(task, TaskResponseDTO.class);
+        taskResponse.setNoteEntities(notes);
+        return ResponseEntity.ok(taskResponse);
         // return new ResponseEntity(task, HttpStatus.OK);
     }
 
