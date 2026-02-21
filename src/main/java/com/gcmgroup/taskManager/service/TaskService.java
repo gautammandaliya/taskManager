@@ -3,6 +3,8 @@ package com.gcmgroup.taskManager.service;
 import com.gcmgroup.taskManager.entity.TaskEntity;
 import org.springframework.stereotype.Service;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 
@@ -12,12 +14,14 @@ public class TaskService {
     private ArrayList<TaskEntity> tasks = new  ArrayList<>();
     private long taskId = 1;
 
-    public TaskEntity addTask(String taskTitle, String taskDescription, String taskDeadline) {
+    private SimpleDateFormat deadlineFormatter = new SimpleDateFormat("yyyy-MM-dd");
+
+    public TaskEntity addTask(String taskTitle, String taskDescription, String taskDeadline) throws ParseException {
         TaskEntity task = new TaskEntity();
         task.setTaskId(taskId);
         task.setTaskTitle(taskTitle);
         task.setTaskDescription(taskDescription);
-        // task.setTaskDeadLine(new Date(taskDeadline)); // TODO : validate date format (YYYY-MM-DD)
+        task.setTaskDeadLine(deadlineFormatter.parse(taskDeadline));
 
         tasks.add(task);
         taskId++;
@@ -36,5 +40,24 @@ public class TaskService {
             }
         }
         return null;
+    }
+
+    public TaskEntity updateTask(Long taskId, String taskDescription, String taskDeadline, Boolean taskStatus) throws ParseException {
+        TaskEntity task = getTaskById(taskId);
+        if (task == null) {
+            return null;
+        }
+
+        if (taskDescription != null) {
+            task.setTaskDescription(taskDescription);
+        }
+        if (taskDeadline != null) {
+            task.setTaskDeadLine(deadlineFormatter.parse(taskDeadline));
+        }
+        if (taskStatus != null) {
+            task.setTaskStatus(taskStatus);
+        }
+
+        return task;
     }
 }
